@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>测测你是哪一种心理学家</title>
+    <style>
+        /* ===== 全局重置 & 基础 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(145deg, #f5f0ff 0%, #e8e0f5 100%);
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== 容器 ===== */
+        .container {
+            width: 100%;
+            max-width: 720px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 48px;
+            padding: 36px 32px 40px;
+            box-shadow: 0 30px 60px -20px rgba(88, 65, 140, 0.35),
+                0 10px 30px -10px rgba(88, 65, 140, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 装饰光晕 */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -80px;
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(162, 155, 254, 0.25) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .container::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(253, 203, 110, 0.18) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== 通用 ===== */
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== 头部 ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .header .psych-icon {
+            font-size: 42px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 6px;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #5a3e8a, #7c5cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #5a3e8a, #7c5cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.5px;
+        }
+        .header .subtitle {
+            font-size: 15px;
+            color: #6b5b8a;
+            font-weight: 400;
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 进度条 ===== */
+        .progress-wrap {
+            margin: 20px 0 26px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .progress-bar-bg {
+            flex: 1;
+            height: 6px;
+            background: rgba(108, 92, 231, 0.18);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #8b7ad9, #6c5ce7);
+            border-radius: 12px;
+            transition: width 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .progress-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a3a6a;
+            min-width: 44px;
+            text-align: right;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== 题目卡片 ===== */
+        .question-card {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 28px;
+            padding: 28px 24px 18px;
+            box-shadow: 0 8px 24px rgba(88, 65, 140, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.3s ease;
+            margin-bottom: 8px;
+        }
+        .question-number {
+            font-size: 13px;
+            font-weight: 600;
+            color: #8b7ad9;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d2342;
+            line-height: 1.5;
+            margin-bottom: 22px;
+            min-height: 60px;
+        }
+
+        /* ===== 选项 ===== */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 2px solid rgba(108, 92, 231, 0.12);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 16px;
+            color: #2d2342;
+            font-weight: 500;
+            line-height: 1.4;
+            text-align: left;
+            position: relative;
+            user-select: none;
+        }
+        .option-btn:hover:not(.disabled) {
+            background: rgba(108, 92, 231, 0.06);
+            border-color: rgba(108, 92, 231, 0.30);
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.08);
+        }
+        .option-btn .letter {
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(108, 92, 231, 0.10);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6c5ce7;
+            transition: all 0.25s ease;
+        }
+        .option-btn:hover:not(.disabled) .letter {
+            background: rgba(108, 92, 231, 0.20);
+        }
+        .option-btn .option-text {
+            flex: 1;
+        }
+        .option-btn .check-mark {
+            flex-shrink: 0;
+            font-size: 18px;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            color: #6c5ce7;
+        }
+        .option-btn.selected {
+            background: rgba(108, 92, 231, 0.10);
+            border-color: #6c5ce7;
+            box-shadow: 0 4px 16px rgba(108, 92, 231, 0.12);
+            transform: translateX(4px);
+        }
+        .option-btn.selected .letter {
+            background: #6c5ce7;
+            color: #fff;
+        }
+        .option-btn.selected .check-mark {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+        .option-btn.disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ===== 开始页 ===== */
+        .start-page {
+            text-align: center;
+            padding: 24px 8px 16px;
+        }
+        .start-page .big-icon {
+            font-size: 72px;
+            font-weight: 300;
+            display: block;
+            margin-bottom: 12px;
+            color: #5a3e8a;
+        }
+        .start-page h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #2d2342;
+            margin-bottom: 8px;
+        }
+        .start-page p {
+            font-size: 16px;
+            color: #5f4f7a;
+            max-width: 400px;
+            margin: 0 auto 28px;
+            line-height: 1.6;
+        }
+        .start-page .features {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+        .start-page .features span {
+            font-size: 14px;
+            color: #5f4f7a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .start-page .features span .label {
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #6c5ce7, #8b7ad9);
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(108, 92, 231, 0.30);
+            letter-spacing: 0.5px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(108, 92, 231, 0.40);
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 32px;
+            background: rgba(108, 92, 231, 0.08);
+            color: #6c5ce7;
+            border: 2px solid rgba(108, 92, 231, 0.20);
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(108, 92, 231, 0.15);
+            border-color: #6c5ce7;
+            transform: translateY(-2px);
+        }
+
+        /* ===== 结果页 ===== */
+        .result-page {
+            text-align: center;
+            padding: 8px 4px 12px;
+        }
+        .result-avatar {
+            font-size: 80px;
+            font-weight: 700;
+            color: #5a3e8a;
+            display: block;
+            margin: 0 auto 6px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        .result-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d2342;
+            margin-top: 2px;
+        }
+        .result-title {
+            font-size: 16px;
+            color: #6c5ce7;
+            font-weight: 500;
+            margin-top: 2px;
+            letter-spacing: 0.5px;
+        }
+        .result-divider {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #6c5ce7, #a29bfe);
+            border-radius: 6px;
+            margin: 14px auto 16px;
+        }
+        .result-desc {
+            font-size: 16px;
+            color: #3d3352;
+            line-height: 1.7;
+            max-width: 500px;
+            margin: 0 auto 10px;
+            padding: 0 6px;
+        }
+        .result-quote {
+            background: rgba(108, 92, 231, 0.06);
+            border-left: 4px solid #6c5ce7;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin: 16px auto 24px;
+            max-width: 480px;
+            font-style: italic;
+            font-size: 15px;
+            color: #4a3a6a;
+            line-height: 1.6;
+            text-align: left;
+        }
+        .result-quote::before {
+            content: '\201C';
+            font-size: 28px;
+            color: #6c5ce7;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+        .result-quote::after {
+            content: '\201D';
+            font-size: 28px;
+            color: #6c5ce7;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        /* ===== 心理学家标签 ===== */
+        .psych-tag {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(108, 92, 231, 0.10);
+            color: #6c5ce7;
+            margin-top: 6px;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px 18px 28px;
+                border-radius: 32px;
+            }
+            .header h1 {
+                font-size: 22px;
+            }
+            .question-text {
+                font-size: 17px;
+                min-height: 48px;
+            }
+            .option-btn {
+                padding: 12px 16px;
+                font-size: 15px;
+                gap: 12px;
+            }
+            .option-btn .letter {
+                width: 26px;
+                height: 26px;
+                font-size: 12px;
+            }
+            .start-page .big-icon {
+                font-size: 56px;
+            }
+            .start-page h2 {
+                font-size: 22px;
+            }
+            .result-avatar {
+                font-size: 64px;
+            }
+            .result-name {
+                font-size: 24px;
+            }
+            .btn-primary {
+                padding: 12px 28px;
+                font-size: 16px;
+            }
+            .start-page .features {
+                gap: 16px;
+            }
+            .progress-wrap {
+                margin: 14px 0 20px;
+                gap: 10px;
+            }
+            .result-quote {
+                font-size: 14px;
+                padding: 14px 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 18px 12px 22px;
+                border-radius: 24px;
+            }
+            .question-text {
+                font-size: 15px;
+            }
+            .option-btn {
+                font-size: 14px;
+                padding: 10px 14px;
+            }
+            .result-avatar {
+                font-size: 52px;
+            }
+        }
+
+        /* ===== 过渡动画 ===== */
+        .fade-enter {
+            animation: fadeIn 0.45s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .fade-exit {
+            animation: fadeOut 0.25s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-12px) scale(0.97);
+            }
+        }
+
+        /* ===== 滚动条美化 ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(108, 92, 231, 0.05);
+            border-radius: 12px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(108, 92, 231, 0.30);
+            border-radius: 12px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(108, 92, 231, 0.50);
+        }
+
+        /* ===== 状态标签 ===== */
+        .status-badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #8b7ad9;
+            background: rgba(108, 92, 231, 0.08);
+            padding: 2px 14px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        <div class="content">
+
+            <!-- ===== 头部 ===== -->
+            <div class="header">
+                <span class="psych-icon">PSY</span>
+                <h1>测测你是哪一种心理学家</h1>
+                <div class="subtitle">探索你的心理学思维倾向</div>
+            </div>
+
+            <!-- ===== 开始页 ===== -->
+            <div id="startPage" class="start-page fade-enter">
+                <span class="big-icon">◆</span>
+                <h2>你的心理学人格是？</h2>
+                <p>通过 8 道精心设计的问题，发现你的思维模式与哪位心理学大师最相似。</p>
+                <div class="features">
+                    <span><span class="label">8 位心理学家</span></span>
+                    <span><span class="label">8 道深度问题</span></span>
+                    <span><span class="label">精准匹配</span></span>
+                </div>
+                <button class="btn-primary" id="startBtn">
+                    开始测试
+                </button>
+            </div>
+
+            <!-- ===== 问卷页 ===== -->
+            <div id="quizPage" class="hidden">
+                <!-- 进度 -->
+                <div class="progress-wrap">
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progressFill"></div>
+                    </div>
+                    <span class="progress-text" id="progressText">1/8</span>
+                </div>
+
+                <!-- 题目 -->
+                <div class="question-card" id="questionCard">
+                    <div class="question-number" id="qNumber">问题 1</div>
+                    <div class="question-text" id="qText">加载中...</div>
+                    <div class="options-grid" id="optionsContainer"></div>
+                </div>
+
+                <!-- 底部状态 -->
+                <div style="text-align:center;margin-top:14px;">
+                    <span class="status-badge" id="statusBadge">选择你的答案</span>
+                </div>
+            </div>
+
+            <!-- ===== 结果页 ===== -->
+            <div id="resultPage" class="hidden result-page">
+                <span class="result-avatar" id="resultEmoji">PSY</span>
+                <div class="result-name" id="resultName">心理学家</div>
+                <div class="result-title" id="resultTitle">头衔</div>
+                <div class="psych-tag" id="resultTag">学派</div>
+                <div class="result-divider"></div>
+                <div class="result-desc" id="resultDesc">描述文字</div>
+                <div class="result-quote" id="resultQuote">名言</div>
+                <div class="result-actions">
+                    <button class="btn-secondary" id="retryBtn">重新测试</button>
+                    <button class="btn-primary" id="shareBtn" style="padding:12px 28px;font-size:15px;">分享结果</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  数据（不含任何 Emoji）
+        // ============================================================
+
+        const PSYCHOLOGISTS = {
+            freud: {
+                name: '西格蒙德·弗洛伊德',
+                title: '精神分析学派创始人',
+                avatar: '弗',
+                tag: '精神分析 · 潜意识',
+                desc: '你善于探索人类内心深处，对潜意识、欲望和冲突充满好奇。你相信童年的经历塑造了人格，梦是通往潜意识的皇家大道。你的思维深邃而富有洞见，总能发现表象之下的深层动机。',
+                quote: '梦是通往潜意识的皇家大道。'
+            },
+            jung: {
+                name: '卡尔·荣格',
+                title: '分析心理学创始人',
+                avatar: '荣',
+                tag: '分析心理学 · 集体无意识',
+                desc: '你关注集体无意识、原型和象征的力量。你相信人类有着共同的精神遗产，神话、宗教和艺术都是心灵深处的表达。你善于整合对立面，追求人格的完整与自性化。',
+                quote: '直到你使潜意识成为意识，它将指导你的生活并且你会称之为命运。'
+            },
+            skinner: {
+                name: 'B.F. 斯金纳',
+                title: '行为主义大师',
+                avatar: '斯',
+                tag: '行为主义 · 操作性条件反射',
+                desc: '你注重可观察的行为，相信环境是塑造人格的关键。你推崇科学方法，喜欢通过实验和数据分析来理解人类行为。你认为自由意志是一种幻觉，行为是强化和惩罚的结果。',
+                quote: '教育是当所学的东西都被遗忘后剩下的东西。'
+            },
+            maslow: {
+                name: '亚伯拉罕·马斯洛',
+                title: '人本主义心理学先驱',
+                avatar: '马',
+                tag: '人本主义 · 自我实现',
+                desc: '你相信每个人都有着自我实现的潜能，追求高峰体验和生命的意义。你关注人的积极面，认为心理学应该研究健康、创造力和爱。你的世界观温暖而充满希望。',
+                quote: '一个人能够成为什么，他就必须成为什么。'
+            },
+            rogers: {
+                name: '卡尔·罗杰斯',
+                title: '人本主义心理学代表',
+                avatar: '罗',
+                tag: '人本主义 · 来访者中心',
+                desc: '你深信共情、真诚和无条件积极关注的力量。你认为每个人都有自我成长的倾向，治疗的核心是建立信任的关系。你善于倾听，尊重个体的主观体验和独特价值。',
+                quote: '成为自己是一个持续的过程。'
+            },
+            piaget: {
+                name: '让·皮亚杰',
+                title: '认知发展理论创始人',
+                avatar: '皮',
+                tag: '认知发展 · 建构主义',
+                desc: '你对人类思维的形成和发展充满热情，关注认知结构和智力成长的阶段。你相信知识是通过主动建构获得的，儿童是小小科学家。你的思维逻辑严密，善于观察和分类。',
+                quote: '智力是你在不知道做什么时使用的东西。'
+            },
+            watson: {
+                name: '约翰·华生',
+                title: '行为主义创始人',
+                avatar: '华',
+                tag: '行为主义 · 环境决定论',
+                desc: '你相信环境决定论，认为心理学应该研究可观察的行为而非模糊的意识。你推崇客观、科学的方法，相信通过控制环境可以塑造任何行为。你的思维务实而直接。',
+                quote: '给我一打健康的婴儿，我可以把他们训练成任何类型的专家。'
+            },
+            wundt: {
+                name: '威廉·冯特',
+                title: '实验心理学之父',
+                avatar: '冯',
+                tag: '结构主义 · 实验心理学',
+                desc: '你对意识的结构充满好奇，认为心理学应该像化学一样分析意识的基本元素。你重视科学方法和实验控制，相信内省法是研究意识的工具。你是心理学科学的奠基人。',
+                quote: '心理学有一个漫长的过去，但只有一个短暂的历史。'
+            }
+        };
+
+        // 8 个问题，每题 4 个选项，每位心理学家恰好出现 4 次（均衡设计）
+        const QUESTIONS_DATA = [{
+            id: 1,
+            text: '你认为人类行为的主要驱动力是什么？',
+            options: [
+                { text: '潜意识中的本能冲动', psychologist: 'freud' },
+                { text: '集体无意识中的原型力量', psychologist: 'jung' },
+                { text: '环境中的强化与惩罚', psychologist: 'skinner' },
+                { text: '追求自我实现的内在需求', psychologist: 'maslow' }
+            ]
+        }, {
+            id: 2,
+            text: '在心理治疗或助人过程中，你认为什么最关键？',
+            options: [
+                { text: '自由联想和梦的解析', psychologist: 'freud' },
+                { text: '建立共情与真诚的治疗关系', psychologist: 'rogers' },
+                { text: '认知结构的重组与发展', psychologist: 'piaget' },
+                { text: '行为矫正和条件反射技术', psychologist: 'watson' }
+            ]
+        }, {
+            id: 3,
+            text: '你对心理学的研究方法持什么态度？',
+            options: [
+                { text: '内省法是研究意识的基本方法', psychologist: 'wundt' },
+                { text: '实验法应严格控制在实验室环境', psychologist: 'skinner' },
+                { text: '质性研究与量化研究应当结合', psychologist: 'jung' },
+                { text: '研究应关注个体的整体经验', psychologist: 'maslow' }
+            ]
+        }, {
+            id: 4,
+            text: '当面对心理困扰时，你更倾向于如何解决？',
+            options: [
+                { text: '探索童年经历和创伤记忆', psychologist: 'freud' },
+                { text: '关注当下的存在与生命意义', psychologist: 'rogers' },
+                { text: '分析思维模式和认知偏差', psychologist: 'piaget' },
+                { text: '观察并改变外显行为模式', psychologist: 'watson' }
+            ]
+        }, {
+            id: 5,
+            text: '你认为人性本质上是怎样的？',
+            options: [
+                { text: '意识是心理学研究的核心', psychologist: 'wundt' },
+                { text: '追求成长与实现的有机体', psychologist: 'maslow' },
+                { text: '受环境塑造的反应性存在', psychologist: 'skinner' },
+                { text: '具有创造性和象征性的存在', psychologist: 'jung' }
+            ]
+        }, {
+            id: 6,
+            text: '在心理学研究中，你更重视什么？',
+            options: [
+                { text: '意识的直接主观体验', psychologist: 'wundt' },
+                { text: '行为的客观观察与测量', psychologist: 'watson' },
+                { text: '认知过程的内部机制', psychologist: 'piaget' },
+                { text: '个体的主观意义建构', psychologist: 'rogers' }
+            ]
+        }, {
+            id: 7,
+            text: '你对心理健康的理解是什么？',
+            options: [
+                { text: '本我、自我、超我的动态平衡', psychologist: 'freud' },
+                { text: '个体与环境的和谐适应', psychologist: 'skinner' },
+                { text: '自我实现和潜能的充分发挥', psychologist: 'maslow' },
+                { text: '自我认同与人格的完整整合', psychologist: 'jung' }
+            ]
+        }, {
+            id: 8,
+            text: '你更认同哪种心理学的基本观点？',
+            options: [
+                { text: '心理学应研究可观察的行为', psychologist: 'watson' },
+                { text: '心理学应研究意识和经验', psychologist: 'wundt' },
+                { text: '心理学应研究认知与思维过程', psychologist: 'piaget' },
+                { text: '心理学应研究个体的整体性', psychologist: 'rogers' }
+            ]
+        }];
+
+        // ============================================================
+        //  应用逻辑
+        // ============================================================
+
+        const app = {
+            currentQuestion: 0,
+            scores: {},
+            totalQuestions: QUESTIONS_DATA.length,
+            answered: false,
+            selectedPsychologist: null,
+
+            init() {
+                const keys = Object.keys(PSYCHOLOGISTS);
+                keys.forEach(k => this.scores[k] = 0);
+
+                document.getElementById('startBtn').addEventListener('click', () => this.startQuiz());
+                document.getElementById('retryBtn').addEventListener('click', () => this.resetQuiz());
+                document.getElementById('shareBtn').addEventListener('click', () => this.shareResult());
+
+                this.showPage('startPage');
+            },
+
+            showPage(pageId) {
+                const pages = ['startPage', 'quizPage', 'resultPage'];
+                pages.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (id === pageId) {
+                        el.classList.remove('hidden');
+                        void el.offsetWidth;
+                        el.classList.remove('fade-enter');
+                        void el.offsetWidth;
+                        el.classList.add('fade-enter');
+                    } else {
+                        el.classList.add('hidden');
+                        el.classList.remove('fade-enter');
+                    }
+                });
+            },
+
+            startQuiz() {
+                this.currentQuestion = 0;
+                const keys = Object.keys(PSYCHOLOGISTS);
+                keys.forEach(k => this.scores[k] = 0);
+                this.answered = false;
+                this.selectedPsychologist = null;
+                this.showPage('quizPage');
+                this.renderQuestion();
+            },
+
+            resetQuiz() {
+                this.startQuiz();
+            },
+
+            renderQuestion() {
+                const q = QUESTIONS_DATA[this.currentQuestion];
+                const total = this.totalQuestions;
+
+                document.getElementById('progressFill').style.width = ((this.currentQuestion) / total * 100) + '%';
+                document.getElementById('progressText').textContent = `${this.currentQuestion + 1}/${total}`;
+                document.getElementById('qNumber').textContent = `问题 ${this.currentQuestion + 1}`;
+                document.getElementById('qText').textContent = q.text;
+
+                const container = document.getElementById('optionsContainer');
+                container.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('div');
+                    btn.className = 'option-btn';
+                    btn.dataset.psych = opt.psychologist;
+                    btn.innerHTML = `
+                        <span class="letter">${letters[idx]}</span>
+                        <span class="option-text">${opt.text}</span>
+                        <span class="check-mark">✓</span>
+                    `;
+                    btn.addEventListener('click', () => this.selectOption(btn, opt.psychologist));
+                    container.appendChild(btn);
+                });
+
+                document.getElementById('statusBadge').textContent = `问题 ${this.currentQuestion + 1} / ${total}`;
+                this.answered = false;
+            },
+
+            selectOption(btn, psychKey) {
+                if (this.answered) return;
+                this.answered = true;
+
+                const allBtns = document.querySelectorAll('.option-btn');
+                allBtns.forEach(b => b.classList.add('disabled'));
+                btn.classList.add('selected');
+
+                this.scores[psychKey] = (this.scores[psychKey] || 0) + 1;
+
+                document.getElementById('statusBadge').textContent = '已选择';
+
+                setTimeout(() => {
+                    if (this.currentQuestion < this.totalQuestions - 1) {
+                        this.currentQuestion++;
+                        this.renderQuestion();
+                        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('disabled'));
+                        document.getElementById('statusBadge').textContent = `问题 ${this.currentQuestion + 1} / ${this.totalQuestions}`;
+                    } else {
+                        this.showResult();
+                    }
+                }, 500);
+            },
+
+            showResult() {
+                let maxScore = 0;
+                let winner = null;
+                const keys = Object.keys(this.scores);
+                keys.forEach(k => {
+                    if (this.scores[k] > maxScore) {
+                        maxScore = this.scores[k];
+                        winner = k;
+                    }
+                });
+
+                if (winner) {
+                    const topKeys = keys.filter(k => this.scores[k] === maxScore);
+                    if (topKeys.length > 1) {
+                        winner = topKeys[Math.floor(Math.random() * topKeys.length)];
+                    }
+                }
+
+                this.selectedPsychologist = winner;
+                const data = PSYCHOLOGISTS[winner];
+
+                document.getElementById('resultEmoji').textContent = data.avatar;
+                document.getElementById('resultName').textContent = data.name;
+                document.getElementById('resultTitle').textContent = data.title;
+                document.getElementById('resultTag').textContent = `学派: ${data.tag}`;
+                document.getElementById('resultDesc').textContent = data.desc;
+                document.getElementById('resultQuote').textContent = data.quote;
+
+                this.showPage('resultPage');
+                document.getElementById('progressFill').style.width = '100%';
+                document.getElementById('progressText').textContent = '完成！';
+            },
+
+            shareResult() {
+                const data = PSYCHOLOGISTS[this.selectedPsychologist];
+                if (!data) return;
+                const text = `我测出了「${data.name}」！我是${data.title}，${data.tag}。\n\n“${data.quote}”\n\n—— 测测你是哪一种心理学家：`;
+                if (navigator.share) {
+                    navigator.share({
+                        title: '我的心理学家类型',
+                        text: text,
+                        url: window.location.href
+                    }).catch(() => {});
+                } else {
+                    navigator.clipboard.writeText(text + ' ' + window.location.href).then(() => {
+                        alert('结果已复制到剪贴板，分享给你的朋友吧！');
+                    }).catch(() => {
+                        prompt('复制以下内容分享：', text + ' ' + window.location.href);
+                    });
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+
+</body>
+</html>
